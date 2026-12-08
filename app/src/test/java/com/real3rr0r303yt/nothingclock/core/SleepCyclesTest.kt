@@ -34,6 +34,6 @@ class SleepCyclesTest {
     }
 
     @Test fun lateWakeTimeStaysSameDay() {
-        assertEquals(listOf(10 to 15), SleepCycles.bedtimes(13, 0, listOf(4)))
+        assertEquals(listOf(6 to 45), SleepCycles.bedtimes(13, 0, listOf(4))) // 13:00 - 6h - 15m
     }
 }
