@@ -58,6 +58,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.real3rr0r303yt.nothingclock.R
 import com.real3rr0r303yt.nothingclock.core.Alarm
+import com.real3rr0r303yt.nothingclock.core.SleepCycles
+import com.real3rr0r303yt.nothingclock.core.TimeText
 import com.real3rr0r303yt.nothingclock.ui.components.SectionLabel
 import com.real3rr0r303yt.nothingclock.ui.theme.NothingBlack
 import com.real3rr0r303yt.nothingclock.ui.theme.NothingGrey
@@ -101,6 +103,14 @@ fun AlarmEditor(initial: Alarm, onDismiss: () -> Unit, onSave: (Alarm) -> Unit, 
                         periodSelectorBorderColor = NothingOutline,
                     ),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+                val bedtimes = SleepCycles.bedtimes(time.hour, time.minute)
+                    .joinToString("  ·  ") { (h, m) -> TimeText.clock(h, m, is24h) + if (is24h) "" else if (h < 12) " AM" else " PM" }
+                Text(
+                    stringResource(R.string.alarm_bedtime, bedtimes),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = NothingGrey,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp),
                 )
 
                 SectionLabel(stringResource(R.string.alarm_repeat), Modifier.padding(top = 0.dp))
