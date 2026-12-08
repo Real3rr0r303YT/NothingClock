@@ -10,6 +10,7 @@ Pure OLED black to save battery, big dot-matrix digits, a single red accent – 
 - **Clock & world clock** – large dot-matrix time inside a 60-dot seconds ring (the current second glows red),
   date, next alarm, and any number of world clocks with time difference. Long-press a city to remove it.
 - **Alarms** – exact scheduling via `AlarmManager.setAlarmClock()` (works in Doze, shows in the status bar),
+- **Bedtime hint** – the alarm editor suggests when to go to bed to wake at the end of a 90-minute sleep cycle.
   one-off or repeating on chosen weekdays, label, vibration, **gentle wake-up** (volume fades in over
   15–60 s) and **snooze** (5–20 min). Full-screen ringing screen over the lock screen with big
   *Snooze* / *Dismiss* buttons; auto-silence after 10 minutes. Alarms survive reboots, time and time-zone changes.
@@ -82,6 +83,7 @@ Akkuersparnis, mit großer Dot-Matrix-Anzeige und rotem Akzent.
 
 - **Uhr & Weltuhr** mit Sekunden-Punktring, Datum, nächstem Wecker und beliebig vielen Städten.
 - **Wecker** über den AlarmManager: einmalig oder an Wochentagen, Vibration, sanft steigender Ton, Schlummern,
+- **Schlafenszeit-Tipp** im Wecker-Editor: wann du ins Bett solltest, um am Ende eines 90-Minuten-Schlafzyklus aufzuwachen.
   Vollbild-Weckscreen auf dem Sperrbildschirm – übersteht Neustarts und Zeitzonenwechsel.
 - **Timer** mit Ziffernblock und Schnellstart, Ton/Vibration bei Ablauf, auch bei geschlossener App.
 - **Stoppuhr** millisekundengenau mit Rundenzeiten (beste/langsamste Runde).

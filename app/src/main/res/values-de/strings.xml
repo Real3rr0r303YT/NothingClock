@@ -39,6 +39,7 @@
     <string name="alarm_edit">Wecker bearbeiten</string>
     <string name="alarm_label">Bezeichnung</string>
     <string name="alarm_repeat">WIEDERHOLEN</string>
+    <string name="alarm_bedtime">Schlafenszeit für volle Schlafzyklen: %1$s</string>
     <string name="alarm_vibrate">Vibration</string>
     <string name="alarm_fade_in">SANFTES WECKEN</string>
     <string name="alarm_fade_off">Aus</string>
