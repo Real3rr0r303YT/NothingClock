@@ -57,6 +57,17 @@ class CoreTest {
     }
 
     @Test
+    fun `skip next jumps one occurrence and undo restores it`() {
+        val daily = Alarm(1, 7, 0, days = Alarm.EVERY_DAY)
+        val skipped = daily.skipNext(monday8)
+        assertEquals(monday8.plusDays(2).withHour(7), skipped.nextTrigger(monday8))
+        // Once the skipped day has passed, the alarm rings normally again.
+        val wednesday = monday8.plusDays(2)
+        assertEquals(wednesday.withHour(7).plusDays(1), skipped.nextTrigger(wednesday))
+        assertEquals(daily.nextTrigger(monday8), skipped.copy(skipUntil = 0).nextTrigger(monday8))
+    }
+
+    @Test
     fun `alarm inside a DST gap rings at the first valid instant`() {
         // 2027-03-28 02:30 does not exist in Berlin (clocks jump 02:00 -> 03:00).
         val saturday = ZonedDateTime.of(2027, 3, 27, 22, 0, 0, 0, berlin)
@@ -73,6 +84,10 @@ class CoreTest {
         )
         assertEquals(alarms, AlarmCodec.decode(AlarmCodec.encode(alarms)))
         assertEquals(emptyList<Alarm>(), AlarmCodec.decode("garbage"))
+        // Lists saved by the previous version still load.
+        assertEquals(listOf(Alarm(3, 7, 15, Alarm.WEEKDAYS, label = "old")), AlarmCodec.decode("v1\n3;7;15;31;1;1;30;10;old"))
+        val skipped = Alarm(4, 6, 0, Alarm.EVERY_DAY, skipUntil = 1_800_000_000_000)
+        assertEquals(listOf(skipped), AlarmCodec.decode(AlarmCodec.encode(listOf(skipped))))
         assertEquals(1, AlarmCodec.decode("v1\nbroken\n3;7;0;0;1;1;30;10;ok").size)
     }
 

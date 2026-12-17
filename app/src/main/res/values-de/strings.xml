@@ -30,6 +30,8 @@
     <!-- Wecker -->
     <string name="alarms_empty">Noch keine Wecker</string>
     <string name="alarms_empty_hint">Tippe auf +, um deinen ersten Wecker zu stellen.</string>
+    <string name="alarm_skip_next">Nächsten überspringen</string>
+    <string name="alarm_skip_undo">Nicht überspringen</string>
     <string name="alarms_next_in">Klingelt in %1$d Std. %2$d Min.</string>
     <string name="alarms_once">Einmalig</string>
     <string name="alarms_every_day">Täglich</string>

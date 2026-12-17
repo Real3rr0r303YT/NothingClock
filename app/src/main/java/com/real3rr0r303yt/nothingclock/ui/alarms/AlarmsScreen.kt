@@ -113,6 +113,7 @@ fun AlarmsScreen(alarms: List<Alarm>?, viewModel: ClockViewModel) {
                         is24h = is24h,
                         onClick = { editing = alarm },
                         onToggle = { enabled -> viewModel.setAlarmEnabled(alarm, enabled) { trigger -> if (enabled) announce(trigger) } },
+                        onSkip = { viewModel.toggleSkip(alarm, announce) },
                     )
                 }
             }
@@ -137,7 +138,7 @@ fun AlarmsScreen(alarms: List<Alarm>?, viewModel: ClockViewModel) {
             initial = alarm,
             onDismiss = { editing = null },
             onSave = {
-                viewModel.saveAlarm(it.copy(enabled = true), announce)
+                viewModel.saveAlarm(it.copy(enabled = true, skipUntil = 0), announce)
                 editing = null
             },
             onDelete = if (alarm.id != 0) {
@@ -153,7 +154,7 @@ fun AlarmsScreen(alarms: List<Alarm>?, viewModel: ClockViewModel) {
 }
 
 @Composable
-private fun AlarmCard(alarm: Alarm, is24h: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AlarmCard(alarm: Alarm, is24h: Boolean, onClick: () -> Unit, onToggle: (Boolean) -> Unit, onSkip: () -> Unit) {
     val nowMillis by rememberNow(60_000)
     val contentColor = if (alarm.enabled) NothingWhite else NothingGreyDim
     Card(
@@ -199,12 +200,23 @@ private fun AlarmCard(alarm: Alarm, is24h: Boolean, onClick: () -> Unit, onToggl
             if (alarm.enabled) {
                 val now = Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault())
                 val (h, m) = TimeText.untilParts(alarm.nextTrigger(now).toInstant().toEpochMilli() - nowMillis)
-                Text(
-                    stringResource(R.string.alarms_next_in, h, m).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = NothingRed,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.alarms_next_in, h, m).uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NothingRed,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (alarm.repeats) {
+                        val skipping = alarm.isSkipping(now)
+                        Text(
+                            stringResource(if (skipping) R.string.alarm_skip_undo else R.string.alarm_skip_next).uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (skipping) NothingRed else NothingGrey,
+                            modifier = Modifier.clickable(onClick = onSkip).padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
         }
     }

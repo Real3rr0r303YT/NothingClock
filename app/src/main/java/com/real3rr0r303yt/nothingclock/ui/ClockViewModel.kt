@@ -59,6 +59,12 @@ class ClockViewModel(application: Application) : AndroidViewModel(application) {
     fun setAlarmEnabled(alarm: Alarm, enabled: Boolean, onScheduled: (Long?) -> Unit = {}) =
         saveAlarm(alarm.copy(enabled = enabled), onScheduled)
 
+    /** Skips the next occurrence of a repeating alarm, or undoes the skip. */
+    fun toggleSkip(alarm: Alarm, onScheduled: (Long?) -> Unit = {}) {
+        val now = java.time.ZonedDateTime.now()
+        saveAlarm(if (alarm.isSkipping(now)) alarm.copy(skipUntil = 0) else alarm.skipNext(now), onScheduled)
+    }
+
     fun deleteAlarm(alarm: Alarm) {
         scheduler.cancel(alarm.id)
         app.appScope.launch { repo.deleteAlarm(alarm.id) }

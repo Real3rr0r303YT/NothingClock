@@ -12,7 +12,7 @@ Pure OLED black to save battery, big dot-matrix digits, a single red accent – 
 - **Alarms** – exact scheduling via `AlarmManager.setAlarmClock()` (works in Doze, shows in the status bar),
 - **Bedtime hint** – the alarm editor suggests when to go to bed to wake at the end of a 90-minute sleep cycle.
   one-off or repeating on chosen weekdays, label, vibration, **gentle wake-up** (volume fades in over
-  15–60 s) and **snooze** (5–20 min). Full-screen ringing screen over the lock screen with big
+  15–60 s) and **snooze** (5–20 min). **Skip next** leaves out one occurrence of a repeating alarm (a holiday) without turning it off. Full-screen ringing screen over the lock screen with big
   *Snooze* / *Dismiss* buttons; auto-silence after 10 minutes. Alarms survive reboots, time and time-zone changes.
 - **Timer** – keypad entry (HH:MM:SS) or quick-start presets, dotted progress ring, pause/resume, +1 min.
   Rings with sound and optional vibration, even when the app is closed.

@@ -32,6 +32,8 @@
     <!-- Alarms -->
     <string name="alarms_empty">No alarms yet</string>
     <string name="alarms_empty_hint">Tap + to set your first alarm.</string>
+    <string name="alarm_skip_next">Skip next</string>
+    <string name="alarm_skip_undo">Undo skip</string>
     <string name="alarms_next_in">Rings in %1$d h %2$d min</string>
     <string name="alarms_once">Once</string>
     <string name="alarms_every_day">Every day</string>

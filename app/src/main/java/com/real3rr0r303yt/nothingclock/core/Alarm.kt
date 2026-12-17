@@ -19,6 +19,7 @@
 package com.real3rr0r303yt.nothingclock.core
 
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.ZonedDateTime
 
 /**
@@ -36,6 +37,8 @@ data class Alarm(
     /** Seconds to fade the volume in; 0 = full volume immediately. */
     val fadeInSeconds: Int = 30,
     val snoozeMinutes: Int = 10,
+    /** Epoch millis; occurrences up to and including this moment are skipped (0 = none). */
+    val skipUntil: Long = 0,
 ) {
     init {
         require(hour in 0..23 && minute in 0..59) { "Invalid time $hour:$minute" }
@@ -46,8 +49,19 @@ data class Alarm(
 
     fun repeatsOn(day: DayOfWeek): Boolean = days and dayBit(day) != 0
 
-    /** Next moment this alarm should ring strictly after [now]. */
+    /** True while the next occurrence is skipped. */
+    fun isSkipping(now: ZonedDateTime): Boolean = skipUntil > now.toInstant().toEpochMilli()
+
+    /** Skips only the next occurrence; a repeating alarm rings again on the one after. */
+    fun skipNext(now: ZonedDateTime): Alarm = copy(skipUntil = nextTrigger(now).toInstant().toEpochMilli())
+
+    /** Next moment this alarm should ring strictly after [now] (and after a skipped occurrence). */
     fun nextTrigger(now: ZonedDateTime): ZonedDateTime {
+        val from = if (isSkipping(now)) Instant.ofEpochMilli(skipUntil).atZone(now.zone) else now
+        return nextAfter(from)
+    }
+
+    private fun nextAfter(now: ZonedDateTime): ZonedDateTime {
         var candidate = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
         // DST gaps: withHour may shift forward; fine – the alarm rings at the first valid instant.
         if (!candidate.isAfter(now)) candidate = candidate.plusDays(1).withHour(hour).withMinute(minute)
@@ -73,13 +87,14 @@ data class Alarm(
  * One alarm per line, fields separated by ';', label percent-encoded.
  */
 object AlarmCodec {
-    private const val VERSION = "v1"
+    private const val VERSION = "v2"
+    private const val VERSION_1 = "v1"
 
     fun encode(alarms: List<Alarm>): String = buildString {
         append(VERSION)
         alarms.forEach { a ->
             append('\n')
-            append(listOf(a.id, a.hour, a.minute, a.days, if (a.enabled) 1 else 0, if (a.vibrate) 1 else 0, a.fadeInSeconds, a.snoozeMinutes).joinToString(";"))
+            append(listOf(a.id, a.hour, a.minute, a.days, if (a.enabled) 1 else 0, if (a.vibrate) 1 else 0, a.fadeInSeconds, a.snoozeMinutes, a.skipUntil).joinToString(";"))
             append(';').append(escape(a.label))
         }
     }
@@ -88,10 +103,11 @@ object AlarmCodec {
     fun decode(text: String?): List<Alarm> {
         if (text.isNullOrBlank()) return emptyList()
         val lines = text.split('\n')
-        if (lines.first() != VERSION) return emptyList()
+        val v1 = lines.first() == VERSION_1
+        if (!v1 && lines.first() != VERSION) return emptyList()
         return lines.drop(1).mapNotNull { line ->
             runCatching {
-                val f = line.split(';', limit = 9)
+                val f = line.split(';', limit = if (v1) 9 else 10)
                 Alarm(
                     id = f[0].toInt(),
                     hour = f[1].toInt(),
@@ -101,7 +117,8 @@ object AlarmCodec {
                     vibrate = f[5] == "1",
                     fadeInSeconds = f[6].toInt().coerceIn(0, 300),
                     snoozeMinutes = f[7].toInt().coerceIn(1, 60),
-                    label = unescape(f.getOrElse(8) { "" }),
+                    skipUntil = if (v1) 0 else f[8].toLong(),
+                    label = unescape(f.getOrElse(if (v1) 8 else 9) { "" }),
                 )
             }.getOrNull()
         }
